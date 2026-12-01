@@ -3733,7 +3733,7 @@ namespace API_PEDIDOS.Controllers
         public string nombreproveedor { get; set; }
         public int codProveedor { get; set; }
         public DateTime fechaEntrega { get; set; }
-        public DateTime fechapedido { get; set; }   
+        public DateTime? fechapedido { get; set; }   
 
         public double total { get; set; }
         public int status { get; set; }
