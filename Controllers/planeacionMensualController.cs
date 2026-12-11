@@ -477,7 +477,14 @@ namespace API_PEDIDOS.Controllers
                     sucursales = sucursales.Where(x => x.codprov == codprov).ToList();
                     foreach (var itemsuc in sucursales)
                     {
-                        var suc = _contextdb2.RemFronts.Where(x => x.Idfront == itemsuc.idsuc).FirstOrDefault();
+                        string region = ""; 
+                        string seriesuc = itemsuc.idsuc > 9 ? itemsuc.idsuc.ToString() : "0" + itemsuc.idsuc;
+                        var scl = _contextdb2.Seriescamposlibres.Where(x => x.Serie == seriesuc).FirstOrDefault();
+                        if(scl != null) { region = scl.Region; }
+                        Boolean fechaespecial = false;
+                        if (region == "DF" && DateTime.Now.Year == 2026 && DateTime.Now.Month == 12)  { fechaespecial = true; }
+
+                            var suc = _contextdb2.RemFronts.Where(x => x.Idfront == itemsuc.idsuc).FirstOrDefault();
                         foreach (var artbd in articulosbd)
                         {
                             var art = _contextdb2.Articulos.Where(x => x.Codarticulo == artbd.Codarticulo).FirstOrDefault();
@@ -496,13 +503,14 @@ namespace API_PEDIDOS.Controllers
 
                             DateTime hoy = DateTime.Today;
                             DateTime primerDia = new DateTime(hoy.Year, hoy.Month, 1);
+                            if (fechaespecial) { primerDia = primerDia.AddDays(-1); }
                             var preciocompra = _contextdb2.Precioscompras.Where(x => x.Codarticulo == art.Codarticulo && x.Codproveedor == artbd.Codproveedor).FirstOrDefault();
                             var proveedor = _contextdb2.Proveedores.Where(x => x.Codproveedor == artbd.Codproveedor).FirstOrDefault();
                             var itprod = _contextdb2.ItProductos.Where(p => p.Rfc == proveedor.Nif20 && p.Codarticulo == art.Codarticulo).FirstOrDefault();
                             int multiplocompra = 1;
                             if (itprod != null) { multiplocompra = (int)itprod.Uds; }
                             var stock = _contextdb2.Moviments.Where(x => x.Codalmacenorigen == codalmacen && x.Codalmacendestino == "" && x.Tipo == "REG"
-                            && x.Codarticulo == art.Codarticulo && x.Fecha.Value.Date == primerDia).FirstOrDefault();
+                            && x.Codarticulo == art.Codarticulo && x.Fecha.Value.Date == primerDia.Date).FirstOrDefault();
                             double valorinventario = 0;
                             double precio = 0;
 
@@ -677,6 +685,12 @@ namespace API_PEDIDOS.Controllers
 
                     foreach (var itemsuc in sucursales)
                     {
+                        string region = "";
+                        string seriesuc = itemsuc.idsuc > 9 ? itemsuc.idsuc.ToString() : "0" + itemsuc.idsuc;
+                        var scl = _contextdb2.Seriescamposlibres.Where(x => x.Serie == seriesuc).FirstOrDefault();
+                        if (scl != null) { region = scl.Region; }
+                        Boolean fechaespecial = false;
+                        if (region == "DF" && DateTime.Now.Year == 2026 && DateTime.Now.Month == 12) { fechaespecial = true; }
                         var suc = _contextdb2.RemFronts.Where(x => x.Idfront == itemsuc.idsuc).FirstOrDefault();
                         foreach (var artbd in articulosbd)
                         {
@@ -698,13 +712,14 @@ namespace API_PEDIDOS.Controllers
 
                                 DateTime hoy = DateTime.Today;
                                 DateTime primerDia = new DateTime(hoy.Year, hoy.Month, 1);
+                                if (fechaespecial) { primerDia = primerDia.AddDays(-1); }
                                 var preciocompra = _contextdb2.Precioscompras.Where(x => x.Codarticulo == art.Codarticulo && x.Codproveedor == artbd.Codproveedor).FirstOrDefault();
                                 var proveedor = _contextdb2.Proveedores.Where(x => x.Codproveedor == artbd.Codproveedor).FirstOrDefault();
                                 var itprod = _contextdb2.ItProductos.Where(p => p.Rfc == proveedor.Nif20 && p.Codarticulo == art.Codarticulo).FirstOrDefault();
                                 int multiplocompra = 1;
                                 if (itprod != null) { multiplocompra = (int)itprod.Uds; }
                                 var stock = _contextdb2.Moviments.Where(x => x.Codalmacenorigen == codalmacen && x.Codalmacendestino == "" && x.Tipo == "REG"
-                                && x.Codarticulo == art.Codarticulo && x.Fecha.Value.Date == primerDia).FirstOrDefault();
+                                && x.Codarticulo == art.Codarticulo && x.Fecha.Value.Date == primerDia.Date).FirstOrDefault();
                                 double valorinventario = 0;
                                 double precio = 0;
 
